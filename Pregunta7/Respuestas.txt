@@ -1,0 +1,93 @@
+PRÁCTICA CALIFICADA 01 - DESARROLLO DE AMBIENTE WEB
+Pregunta 7: Buenas prácticas y reflexión
+====================================================================
+
+a. ¿Qué dificultades tuviste durante el scaffolding y cómo las solucionaste?
+
+Tuve dos dificultades principales durante el scaffolding con
+Scaffold-DbContext (dotnet ef dbcontext scaffold):
+
+1. El comando falló al inicio con el mensaje "Your startup project
+   doesn't reference Microsoft.EntityFrameworkCore.Design. This package
+   is required for the Entity Framework Core Tools to work". El problema
+   era que solo había agregado el paquete Design a la biblioteca de
+   clases, pero la herramienta de EF Core también lo necesita en el
+   proyecto de arranque (la Web API). Lo solucioné agregando el paquete
+   Microsoft.EntityFrameworkCore.Design también al proyecto Web API
+   (dotnet add package Microsoft.EntityFrameworkCore.Design) y volviendo
+   a ejecutar el scaffolding.
+
+2. El scaffolding generó la cadena de conexión escrita directamente
+   ("hardcodeada") dentro del método OnConfiguring del DbContext, lo cual
+   EF Core advierte como mala práctica porque expone información sensible
+   en el código fuente. Lo solucioné moviendo la cadena de conexión al
+   archivo appsettings.json (sección ConnectionStrings) y eliminando el
+   método OnConfiguring del DbContext, para luego registrar el contexto
+   mediante inyección de dependencias en Program.cs con
+   builder.Configuration.GetConnectionString(...).
+
+
+b. ¿Qué diferencias notaste entre usar un controlador autogenerado y uno
+   con repository? ¿Qué enfoque prefieres?
+
+El controlador de TipoServicio usa el DbContext inyectado directamente:
+es más rápido de escribir y tiene menos archivos, pero mezcla el acceso
+a datos con la capa de presentación (el controlador "sabe" de EF Core).
+Funciona bien para entidades simples o CRUD básico.
+
+El controlador de OrdenServicio usa el patrón Repository más una capa de
+servicio e interfaces. Requiere más archivos (interfaz del repositorio,
+implementación, interfaz del servicio, implementación, DTOs), pero separa
+responsabilidades: el controlador solo conoce la interfaz del servicio,
+la lógica de negocio vive en el servicio y el acceso a datos en el
+repositorio. Esto facilita las pruebas unitarias (se puede simular la
+interfaz), el mantenimiento y el cambio de la fuente de datos sin tocar
+el controlador.
+
+Prefiero el enfoque con repository para proyectos reales o que vayan a
+crecer, porque el orden y la testabilidad compensan el código extra. Para
+prototipos o CRUD muy simples, el controlador con DbContext directo es
+suficiente y más ágil.
+
+
+c. ¿Qué buenas prácticas implementaste (en código real) y por qué?
+
+- Cadena de conexión en appsettings.json y no en el código, para no
+  exponer datos sensibles y poder cambiar de entorno sin recompilar.
+- Inyección de dependencias para el DbContext, el repositorio y el
+  servicio (AddDbContext y AddScoped), respetando el principio de
+  inversión de dependencias.
+- Uso de DTOs (Create, Update y de lectura) en OrdenServicio para no
+  exponer las entidades de la base de datos directamente y controlar qué
+  datos entran y salen de la API.
+- Métodos asíncronos (async/await con ToListAsync, FindAsync,
+  SaveChangesAsync) para no bloquear hilos en operaciones de E/S.
+- Códigos de estado HTTP correctos: 200 OK, 201 Created (con
+  CreatedAtAction), 204 No Content, 400 Bad Request y 404 Not Found.
+- Validación de llaves foráneas (VehiculoId y TipoServicioId) antes de
+  crear o actualizar una orden, para evitar errores de integridad
+  referencial y devolver un 400 claro.
+- Data Annotations ([Required], [MaxLength]) en los DTOs de entrada.
+- Separación física en carpetas Core (interfaces y DTOs) e Infrastructure
+  (repositorios y servicios), como pide la consigna.
+
+
+d. ¿Usaste herramientas de IA en esta práctica? ¿Qué herramientas usaste
+   y en qué parte del proyecto?
+
+Sí, usé una herramienta de IA como apoyo puntual, principalmente para
+resolver dudas concretas y revisar mi trabajo. En particular la consulté
+para:
+
+- Apoyarme con la base de datos: no pude usar SQL Server Management
+  Studio (MSSQL) en mi equipo, así que con ayuda de la IA creé y ejecuté
+  la base de datos sobre SQL Server LocalDB mediante un script .sql y la
+  herramienta de línea de comandos sqlcmd, en lugar de hacerlo desde la
+  interfaz gráfica de SSMS.
+- Aclarar el mensaje de error del scaffolding sobre el paquete
+  Microsoft.EntityFrameworkCore.Design y confirmar en qué proyecto debía
+  agregarse.
+- Repasar la buena práctica de mover la cadena de conexión desde
+  OnConfiguring hacia appsettings.json e inyección de dependencias.
+- Revisar que los códigos de estado HTTP y la estructura del patrón
+  Repository/Service estuvieran correctos.

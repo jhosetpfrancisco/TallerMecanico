@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TallerMecanico.Library/TallerMecanico.Library.csproj" />
+  <Project Path="TallerMecanico.WebApi/TallerMecanico.WebApi.csproj" />
+</Solution>

@@ -1,0 +1,201 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-1111-2222-3333-444455556666",
+		"name": "TallerMecanico API - PC01",
+		"description": "Colección de pruebas para la Práctica Calificada 01 (Desarrollo de Ambiente Web - ESAN).\n\nCubre los dos controladores:\n- TipoServicio (Pregunta 4: DbContext directo)\n- OrdenServicio (Pregunta 5: patrón Repository + Service + DTOs)\n\nUsa la variable {{baseUrl}} (por defecto http://localhost:5135).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "TipoServicio",
+			"description": "Pregunta 4 - Controlador con inyección directa del DbContext (sin repository).",
+			"item": [
+				{
+					"name": "GET - Listar todos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/tiposervicio",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tiposervicio"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET - Por Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/tiposervicio/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tiposervicio", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST - Crear",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Cambio de llantas\",\n  \"precioBase\": 200.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/tiposervicio",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tiposervicio"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PUT - Actualizar",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": 4,\n  \"nombre\": \"Cambio de llantas premium\",\n  \"precioBase\": 250.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/tiposervicio/4",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tiposervicio", "4"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE - Eliminar",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/tiposervicio/4",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "tiposervicio", "4"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "OrdenServicio",
+			"description": "Pregunta 5 - Controlador con patrón Repository, capa Service y DTOs.",
+			"item": [
+				{
+					"name": "GET - Listar todos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/ordenservicio",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "ordenservicio"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET - Por Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/ordenservicio/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "ordenservicio", "1"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST - Crear (valido)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fechaIngreso\": \"2026-05-30T10:00:00\",\n  \"descripcionProblema\": \"Cambio de aceite programado\",\n  \"costoEstimado\": 120.00,\n  \"estado\": \"Pendiente\",\n  \"vehiculoId\": 3,\n  \"tipoServicioId\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/ordenservicio",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "ordenservicio"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST - Crear (FK invalida -> 400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fechaIngreso\": \"2026-05-30T10:00:00\",\n  \"descripcionProblema\": \"Vehiculo inexistente\",\n  \"costoEstimado\": 100.00,\n  \"estado\": \"Pendiente\",\n  \"vehiculoId\": 999,\n  \"tipoServicioId\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/ordenservicio",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "ordenservicio"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PUT - Actualizar",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fechaIngreso\": \"2026-05-30T10:00:00\",\n  \"descripcionProblema\": \"Cambio de aceite programado\",\n  \"costoEstimado\": 130.00,\n  \"estado\": \"Finalizado\",\n  \"vehiculoId\": 3,\n  \"tipoServicioId\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/ordenservicio/3",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "ordenservicio", "3"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE - Eliminar",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/ordenservicio/3",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "ordenservicio", "3"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5135"
+		}
+	]
+}
